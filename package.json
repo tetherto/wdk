@@ -24,8 +24,8 @@
     "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
-    "@tetherto/wdk-wallet": "^1.0.0-beta.15",
-    "bare-node-runtime": "^1.5.2"
+    "@tetherto/wdk-wallet": "^1.0.0-beta.28",
+    "bare-wdk-runtime": "^3.0.2"
   },
   "devDependencies": {
     "cross-env": "7.0.3",

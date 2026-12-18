@@ -16,7 +16,7 @@
 
 import WalletManager from '@tetherto/wdk-wallet'
 
-import { SwapProtocol, BridgeProtocol, LendingProtocol, FiatProtocol, SwidgeProtocol, SdaProtocol } from '@tetherto/wdk-wallet/protocols'
+import { SwapProtocol, BridgeProtocol, LendingProtocol, FiatProtocol, SwidgeProtocol, SdaProtocol, X402Protocol } from '@tetherto/wdk-wallet/protocols'
 
 /** @typedef {import('@tetherto/wdk-wallet').IWalletAccount} IWalletAccount */
 
@@ -74,7 +74,7 @@ export default class WDK {
     this._wallets = new Map()
 
     /** @private */
-    this._protocols = { swap: Object.create(null), bridge: Object.create(null), lending: Object.create(null), fiat: Object.create(null), swidge: Object.create(null), sda: Object.create(null) }
+    this._protocols = { swap: Object.create(null), bridge: Object.create(null), lending: Object.create(null), fiat: Object.create(null), swidge: Object.create(null), sda: Object.create(null), x402: Object.create(null) }
 
     /** @private */
     this._middlewares = Object.create(null)
@@ -171,6 +171,10 @@ export default class WDK {
       this._protocols.fiat[blockchain] ??= Object.create(null)
 
       this._protocols.fiat[blockchain][label] = { Protocol, config }
+    } else if (Protocol.prototype instanceof X402Protocol) {
+      this._protocols.x402[blockchain] ??= Object.create(null)
+
+      this._protocols.x402[blockchain][label] = { Protocol, config }
     }
 
     return this
@@ -303,7 +307,7 @@ export default class WDK {
 
     this._decoratedAccounts.add(account)
 
-    const registered = { swap: Object.create(null), bridge: Object.create(null), lending: Object.create(null), fiat: Object.create(null), swidge: Object.create(null), sda: Object.create(null) }
+    const registered = { swap: Object.create(null), bridge: Object.create(null), lending: Object.create(null), fiat: Object.create(null), swidge: Object.create(null), sda: Object.create(null), x402: Object.create(null) }
 
     const categoryOf = (Protocol) => {
       if (Protocol.prototype instanceof SwidgeProtocol) return 'swidge'
@@ -312,6 +316,7 @@ export default class WDK {
       if (Protocol.prototype instanceof BridgeProtocol) return 'bridge'
       if (Protocol.prototype instanceof LendingProtocol) return 'lending'
       if (Protocol.prototype instanceof FiatProtocol) return 'fiat'
+      if (Protocol.prototype instanceof X402Protocol) return 'x402'
 
       return null
     }
@@ -327,7 +332,10 @@ export default class WDK {
     account._buildProtocol = (category, label, subject = account) => {
       const global = this._protocols[category][blockchain]?.[label]
 
-      if (global) return new global.Protocol(account, ...global.config)
+      // x402 signs payments, so it is always built on `subject` (the account that asked, e.g. the policy-governed
+      // wrapper), never on the raw account. A middleware that wraps the account must pass the wrapper as `subject`
+      // (as wdk-policies does); without it `subject` defaults to the raw account and the signing policy is skipped.
+      if (global) return new global.Protocol(category === 'x402' ? subject : account, ...global.config)
 
       if (registered[category][label]) {
         const { Protocol, config } = registered[category][label]
@@ -344,5 +352,6 @@ export default class WDK {
     account.getFiatProtocol = (label) => account._buildProtocol('fiat', label)
     account.getSwidgeProtocol = (label) => account._buildProtocol('swidge', label)
     account.getSdaProtocol = (label) => account._buildProtocol('sda', label)
+    account.getX402Protocol = (label) => account._buildProtocol('x402', label)
   }
 }

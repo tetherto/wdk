@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
 import WalletManager from '@tetherto/wdk-wallet'
 
-import { BridgeProtocol, LendingProtocol, SdaProtocol, SwapProtocol, SwidgeProtocol } from '@tetherto/wdk-wallet/protocols'
+import { BridgeProtocol, LendingProtocol, SdaProtocol, SwapProtocol, SwidgeProtocol, X402Protocol } from '@tetherto/wdk-wallet/protocols'
 
 import WDK from '../index.js'
 
@@ -477,6 +477,91 @@ describe('WDK', () => {
           expect(sameAccount.getSdaProtocol('test')).toBeInstanceOf(SdaProtocolMock)
         })
       })
+
+      describe('getX402Protocol', () => {
+        const X402_CONFIG = { network: 'eip155:84532' }
+
+        let X402ProtocolMock
+
+        beforeEach(() => {
+          X402ProtocolMock = jest.fn()
+
+          Object.setPrototypeOf(X402ProtocolMock.prototype, X402Protocol.prototype)
+        })
+
+        test("should return the x402 protocol registered for the account's blockchain and the given label", async () => {
+          wdk.registerWallet('ethereum', WalletManagerMock, CONFIG)
+                    .registerProtocol('ethereum', 'test', X402ProtocolMock, X402_CONFIG)
+
+          const account = await wdk.getAccount('ethereum', 0)
+
+          const protocol = account.getX402Protocol('test')
+
+          expect(X402ProtocolMock).toHaveBeenCalledWith(account, X402_CONFIG)
+
+          expect(protocol).toBeInstanceOf(X402ProtocolMock)
+        })
+
+        test('should return the x402 protocol registered for the account and the given label', async () => {
+          wdk.registerWallet('ethereum', WalletManagerMock, CONFIG)
+
+          const account = await wdk.getAccount('ethereum', 0)
+
+          account.registerProtocol('test', X402ProtocolMock, X402_CONFIG)
+
+          const protocol = account.getX402Protocol('test')
+
+          expect(X402ProtocolMock).toHaveBeenCalledWith(account, X402_CONFIG)
+
+          expect(protocol).toBeInstanceOf(X402ProtocolMock)
+        })
+
+        test("should build the blockchain's x402 protocol with the wrapper that requests it, not the original account", async () => {
+          let wrapper
+
+          const middleware = async (account) => {
+            wrapper = {
+              getX402Protocol: (label) => account._buildProtocol('x402', label, wrapper)
+            }
+
+            return wrapper
+          }
+
+          wdk.registerWallet('ethereum', WalletManagerMock, CONFIG)
+                    .registerProtocol('ethereum', 'test', X402ProtocolMock, X402_CONFIG)
+                    .registerMiddleware('ethereum', middleware)
+
+          const account = await wdk.getAccount('ethereum', 0)
+
+          const protocol = account.getX402Protocol('test')
+
+          expect(X402ProtocolMock).toHaveBeenCalledWith(wrapper, X402_CONFIG)
+
+          expect(X402ProtocolMock).not.toHaveBeenCalledWith(DUMMY_ACCOUNT, expect.anything())
+
+          expect(protocol).toBe(X402ProtocolMock.mock.instances[0])
+        })
+
+        test('should throw if no x402 protocol has been registered for the given label', async () => {
+          wdk.registerWallet('ethereum', WalletManagerMock, CONFIG)
+
+          const account = await wdk.getAccount('ethereum', 0)
+
+          expect(() => account.getX402Protocol('test'))
+            .toThrow('No x402 protocol registered for label: test.')
+        })
+
+        test('should preserve account-scoped protocols across repeated getAccount calls', async () => {
+          wdk.registerWallet('ethereum', WalletManagerMock, CONFIG)
+
+          const account = await wdk.getAccount('ethereum', 0)
+          account.registerProtocol('test', X402ProtocolMock, X402_CONFIG)
+
+          const sameAccount = await wdk.getAccount('ethereum', 0)
+
+          expect(sameAccount.getX402Protocol('test')).toBeInstanceOf(X402ProtocolMock)
+        })
+      })
     })
   })
 
@@ -766,6 +851,54 @@ describe('WDK', () => {
 
           expect(() => account.getSdaProtocol('test'))
             .toThrow('No sda protocol registered for label: test.')
+        })
+      })
+
+      describe('getX402Protocol', () => {
+        const X402_CONFIG = { network: 'eip155:84532' }
+
+        let X402ProtocolMock
+
+        beforeEach(() => {
+          X402ProtocolMock = jest.fn()
+
+          Object.setPrototypeOf(X402ProtocolMock.prototype, X402Protocol.prototype)
+        })
+
+        test("should return the x402 protocol registered for the account's blockchain and the given label", async () => {
+          wdk.registerWallet('ethereum', WalletManagerMock, CONFIG)
+                    .registerProtocol('ethereum', 'test', X402ProtocolMock, X402_CONFIG)
+
+          const account = await wdk.getAccountByPath('ethereum', "0'/0/0")
+
+          const protocol = account.getX402Protocol('test')
+
+          expect(X402ProtocolMock).toHaveBeenCalledWith(account, X402_CONFIG)
+
+          expect(protocol).toBeInstanceOf(X402ProtocolMock)
+        })
+
+        test('should return the x402 protocol registered for the account and the given label', async () => {
+          wdk.registerWallet('ethereum', WalletManagerMock, CONFIG)
+
+          const account = await wdk.getAccountByPath('ethereum', "0'/0/0")
+
+          account.registerProtocol('test', X402ProtocolMock, X402_CONFIG)
+
+          const protocol = account.getX402Protocol('test')
+
+          expect(X402ProtocolMock).toHaveBeenCalledWith(account, X402_CONFIG)
+
+          expect(protocol).toBeInstanceOf(X402ProtocolMock)
+        })
+
+        test('should throw if no x402 protocol has been registered for the given label', async () => {
+          wdk.registerWallet('ethereum', WalletManagerMock, CONFIG)
+
+          const account = await wdk.getAccountByPath('ethereum', "0'/0/0")
+
+          expect(() => account.getX402Protocol('test'))
+            .toThrow('No x402 protocol registered for label: test.')
         })
       })
     })

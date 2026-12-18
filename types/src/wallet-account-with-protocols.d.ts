@@ -2,7 +2,7 @@
  * Interface for wallet accounts that also expose the WDK's protocol-getter
  * helpers (`registerProtocol`, `getSwapProtocol`, `getBridgeProtocol`,
  * `getLendingProtocol`, `getFiatProtocol`, `getSwidgeProtocol`,
- * `getSdaProtocol`). The concrete shape is materialized at runtime by
+ * `getSdaProtocol`, `getX402Protocol`). The concrete shape is materialized at runtime by
  * `wdk.getAccount` / `getAccountByPath` after middlewares and protocol getters
  * have been installed. See `WdkAccount` for the consumer-facing type that pairs
  * this surface with the underlying `IWalletAccount` shape.
@@ -71,6 +71,14 @@ export class IWalletAccountWithProtocols {
      * @throws {Error} If no SDA protocol has been registered on this account with the given label.
      */
     getSdaProtocol(label: string): ISdaProtocol;
+    /**
+     * Returns the x402 protocol with the given label.
+     *
+     * @param {string} label - The label.
+     * @returns {IX402Protocol} The x402 protocol.
+     * @throws {Error} If no x402 protocol has been registered on this account with the given label.
+     */
+    getX402Protocol(label: string): IX402Protocol;
 }
 export type ISwapProtocol = import("@tetherto/wdk-wallet/protocols").ISwapProtocol;
 export type IBridgeProtocol = import("@tetherto/wdk-wallet/protocols").IBridgeProtocol;
@@ -78,12 +86,14 @@ export type ILendingProtocol = import("@tetherto/wdk-wallet/protocols").ILending
 export type IFiatProtocol = import("@tetherto/wdk-wallet/protocols").IFiatProtocol;
 export type ISwidgeProtocol = import("@tetherto/wdk-wallet/protocols").ISwidgeProtocol;
 export type ISdaProtocol = import("@tetherto/wdk-wallet/protocols").ISdaProtocol;
+export type IX402Protocol = import("@tetherto/wdk-wallet/protocols").IX402Protocol;
 export type SwapProtocol = import("@tetherto/wdk-wallet/protocols").SwapProtocol;
 export type BridgeProtocol = import("@tetherto/wdk-wallet/protocols").BridgeProtocol;
 export type LendingProtocol = import("@tetherto/wdk-wallet/protocols").LendingProtocol;
 export type FiatProtocol = import("@tetherto/wdk-wallet/protocols").FiatProtocol;
 export type SwidgeProtocol = import("@tetherto/wdk-wallet/protocols").SwidgeProtocol;
 export type SdaProtocol = import("@tetherto/wdk-wallet/protocols").SdaProtocol;
-export type Protocol = SwapProtocol | BridgeProtocol | LendingProtocol | FiatProtocol | SwidgeProtocol | SdaProtocol;
+export type X402Protocol = import("@tetherto/wdk-wallet/protocols").X402Protocol;
+export type Protocol = SwapProtocol | BridgeProtocol | LendingProtocol | FiatProtocol | SwidgeProtocol | SdaProtocol | X402Protocol;
 export type ProtocolConstructor<A extends any[]> = new (account: IWalletAccount, ...config: A) => Protocol;
 import { IWalletAccount } from "@tetherto/wdk-wallet";

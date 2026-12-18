@@ -22,6 +22,7 @@ import { IWalletAccount, NotImplementedError } from '@tetherto/wdk-wallet'
 /** @typedef {import('@tetherto/wdk-wallet/protocols').IFiatProtocol} IFiatProtocol */
 /** @typedef {import('@tetherto/wdk-wallet/protocols').ISwidgeProtocol} ISwidgeProtocol */
 /** @typedef {import('@tetherto/wdk-wallet/protocols').ISdaProtocol} ISdaProtocol */
+/** @typedef {import('@tetherto/wdk-wallet/protocols').IX402Protocol} IX402Protocol */
 
 /** @typedef {import('@tetherto/wdk-wallet/protocols').SwapProtocol} SwapProtocol */
 /** @typedef {import('@tetherto/wdk-wallet/protocols').BridgeProtocol} BridgeProtocol */
@@ -29,8 +30,9 @@ import { IWalletAccount, NotImplementedError } from '@tetherto/wdk-wallet'
 /** @typedef {import('@tetherto/wdk-wallet/protocols').FiatProtocol} FiatProtocol */
 /** @typedef {import('@tetherto/wdk-wallet/protocols').SwidgeProtocol} SwidgeProtocol */
 /** @typedef {import('@tetherto/wdk-wallet/protocols').SdaProtocol} SdaProtocol */
+/** @typedef {import('@tetherto/wdk-wallet/protocols').X402Protocol} X402Protocol */
 
-/** @typedef {SwapProtocol | BridgeProtocol | LendingProtocol | FiatProtocol | SwidgeProtocol | SdaProtocol} Protocol */
+/** @typedef {SwapProtocol | BridgeProtocol | LendingProtocol | FiatProtocol | SwidgeProtocol | SdaProtocol | X402Protocol} Protocol */
 
 /**
  * @template {any[]} A
@@ -41,7 +43,7 @@ import { IWalletAccount, NotImplementedError } from '@tetherto/wdk-wallet'
  * Interface for wallet accounts that also expose the WDK's protocol-getter
  * helpers (`registerProtocol`, `getSwapProtocol`, `getBridgeProtocol`,
  * `getLendingProtocol`, `getFiatProtocol`, `getSwidgeProtocol`,
- * `getSdaProtocol`). The concrete shape is materialized at runtime by
+ * `getSdaProtocol`, `getX402Protocol`). The concrete shape is materialized at runtime by
  * `wdk.getAccount` / `getAccountByPath` after middlewares and protocol getters
  * have been installed. See `WdkAccount` for the consumer-facing type that pairs
  * this surface with the underlying `IWalletAccount` shape.
@@ -129,5 +131,16 @@ export class IWalletAccountWithProtocols extends IWalletAccount {
    */
   getSdaProtocol (label) {
     throw new NotImplementedError('getSdaProtocol(label)')
+  }
+
+  /**
+   * Returns the x402 protocol with the given label.
+   *
+   * @param {string} label - The label.
+   * @returns {IX402Protocol} The x402 protocol.
+   * @throws {Error} If no x402 protocol has been registered on this account with the given label.
+   */
+  getX402Protocol (label) {
+    throw new NotImplementedError('getX402Protocol(label)')
   }
 }
